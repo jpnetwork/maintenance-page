@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>กำลังอัพเดทระบบ</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #07080f;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+    overflow: hidden;
+    color: #e8eaff;
+  }
+
+  /* ─── Stars ─── */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50%       { opacity: 1;    transform: scale(1.4); }
+  }
+
+  /* ─── Nebula glow ─── */
+  .nebula {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 30%, rgba(100,60,180,.18) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 35% at 80% 65%, rgba(30,90,200,.15) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 50% 80%, rgba(200,80,30,.10) 0%, transparent 70%);
+  }
+
+  /* ─── Scene wrapper ─── */
+  .scene {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* ─── Rocket ─── */
+  .rocket-wrap {
+    animation: rocket-fly 4s cubic-bezier(.4,0,.2,1) infinite;
+    transform-origin: center bottom;
+    position: relative;
+  }
+  @keyframes rocket-fly {
+    0%   { transform: translateY(0) rotate(-2deg); }
+    20%  { transform: translateY(-18px) rotate(2deg); }
+    40%  { transform: translateY(-8px) rotate(-1deg); }
+    60%  { transform: translateY(-22px) rotate(1.5deg); }
+    80%  { transform: translateY(-10px) rotate(-1.5deg); }
+    100% { transform: translateY(0) rotate(-2deg); }
+  }
+
+  .rocket {
+    width: 110px;
+    filter: drop-shadow(0 0 18px rgba(120,180,255,.5));
+  }
+
+  /* ─── Engine glow ─── */
+  .engine-glow {
+    width: 28px;
+    height: 28px;
+    margin: -4px auto 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, #ffb030 30%, #ff6020 60%, transparent 80%);
+    animation: glow-pulse 0.2s ease-in-out infinite alternate;
+    filter: blur(2px);
+  }
+  @keyframes glow-pulse {
+    from { transform: scaleY(1) scaleX(1); opacity: .9; }
+    to   { transform: scaleY(1.5) scaleX(.8); opacity: 1; }
+  }
+
+  /* ─── Flame ─── */
+  .flame-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: -2px;
+    gap: 3px;
+  }
+  .flame {
+    width: 10px;
+    border-radius: 50% 50% 10% 10%;
+    transform-origin: top center;
+    animation: flame-dance var(--fd, .15s) ease-in-out infinite alternate;
+    opacity: .92;
+  }
+  .flame-c { background: linear-gradient(to bottom, #fff 0%, #ffe080 25%, #ff8020 60%, transparent 100%); height: 52px; }
+  .flame-l { background: linear-gradient(to bottom, #ffe080 0%, #ff6010 50%, transparent 100%); height: 36px; --fd: .18s; }
+  .flame-r { background: linear-gradient(to bottom, #ffe080 0%, #ff6010 50%, transparent 100%); height: 36px; --fd: .12s; }
+  @keyframes flame-dance {
+    from { transform: scaleX(1) scaleY(1); }
+    to   { transform: scaleX(.7) scaleY(1.15); }
+  }
+
+  /* ─── Smoke ─── */
+  .smoke-wrap {
+    position: relative;
+    height: 90px;
+    width: 200px;
+    margin-top: -12px;
+  }
+  .puff {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,200,220,.55) 0%, transparent 70%);
+    animation: puff-rise var(--pr, 2s) ease-out infinite var(--pd, 0s);
+  }
+  @keyframes puff-rise {
+    0%   { transform: translateY(0) scale(.3); opacity: .8; }
+    100% { transform: translateY(80px) scale(2); opacity: 0; }
+  }
+
+  /* ─── Earth strip ─── */
+  .earth {
+    width: 320px;
+    height: 30px;
+    background: linear-gradient(180deg, #1a2a4a 0%, #0d1a30 100%);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    box-shadow: 0 -4px 30px rgba(60,130,255,.35), inset 0 6px 12px rgba(60,130,255,.15);
+    position: relative;
+    margin-top: -14px;
+    z-index: 2;
+  }
+  .earth::before {
+    content: '';
+    position: absolute;
+    top: 4px; left: 10%; right: 10%;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(100,180,255,.25);
+  }
+
+  /* ─── Text area ─── */
+  .info {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    margin-top: 36px;
+    padding: 0 24px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    padding: 5px 16px;
+    font-size: .75rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #7fb3ff;
+    margin-bottom: 16px;
+  }
+  .badge-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4cff9a;
+    box-shadow: 0 0 8px #4cff9a;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50%      { opacity: .2; }
+  }
+  h1 {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.2;
+    background: linear-gradient(135deg, #e0eaff 30%, #7fb3ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .sub {
+    margin-top: 10px;
+    font-size: .95rem;
+    color: rgba(200,210,255,.55);
+    line-height: 1.6;
+  }
+
+  /* ─── Progress bar ─── */
+  .progress-wrap {
+    margin: 28px auto 0;
+    width: min(320px, 80vw);
+  }
+  .progress-track {
+    height: 4px;
+    background: rgba(255,255,255,.08);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #3b6ff5, #60c8ff, #3b6ff5);
+    background-size: 200% 100%;
+    animation: slide-bar 1.8s linear infinite;
+  }
+  @keyframes slide-bar {
+    0%   { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: .72rem;
+    color: rgba(180,200,255,.4);
+  }
+
+  /* ─── Footer ─── */
+  .footer {
+    position: fixed;
+    bottom: 20px;
+    font-size: .7rem;
+    color: rgba(150,170,220,.3);
+    letter-spacing: .04em;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<div class="nebula"></div>
+<div class="stars" id="stars"></div>
+
+<div class="scene">
+  <!-- Rocket -->
+  <div class="rocket-wrap">
+    <svg class="rocket" viewBox="0 0 110 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <path d="M55 10 C35 30 28 80 28 130 L82 130 C82 80 75 30 55 10Z" fill="url(#bodyGrad)"/>
+      <!-- Nose -->
+      <path d="M55 5 C60 15 72 40 74 65 L36 65 C38 40 50 15 55 5Z" fill="url(#noseGrad)"/>
+      <!-- Window -->
+      <circle cx="55" cy="80" r="13" fill="url(#windowGrad)" stroke="rgba(180,220,255,.5)" stroke-width="1.5"/>
+      <circle cx="55" cy="80" r="8" fill="url(#innerWin)" opacity=".85"/>
+      <!-- Left fin -->
+      <path d="M28 130 C10 140 8 160 15 170 L28 155Z" fill="url(#finGrad)"/>
+      <!-- Right fin -->
+      <path d="M82 130 C100 140 102 160 95 170 L82 155Z" fill="url(#finGrad)"/>
+      <!-- Bottom nozzle -->
+      <rect x="40" y="129" width="30" height="16" rx="4" fill="url(#nozzleGrad)"/>
+      <rect x="44" y="142" width="22" height="8" rx="3" fill="#1a1f35"/>
+      <!-- Highlight streak -->
+      <path d="M46 25 Q43 80 43 125" stroke="rgba(255,255,255,.18)" stroke-width="3" stroke-linecap="round"/>
+
+      <defs>
+        <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#c8d8f8"/>
+          <stop offset="50%" stop-color="#e8f0ff"/>
+          <stop offset="100%" stop-color="#8aa8e8"/>
+        </linearGradient>
+        <linearGradient id="noseGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#a0b8e8"/>
+          <stop offset="50%" stop-color="#d8e8ff"/>
+          <stop offset="100%" stop-color="#7090c8"/>
+        </linearGradient>
+        <linearGradient id="finGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#5080d0"/>
+          <stop offset="100%" stop-color="#2040a0"/>
+        </linearGradient>
+        <radialGradient id="windowGrad" cx="40%" cy="35%">
+          <stop offset="0%" stop-color="#a0d8ff"/>
+          <stop offset="100%" stop-color="#1a4080"/>
+        </radialGradient>
+        <radialGradient id="innerWin" cx="40%" cy="35%">
+          <stop offset="0%" stop-color="#e0f4ff"/>
+          <stop offset="100%" stop-color="#2060b0"/>
+        </radialGradient>
+        <linearGradient id="nozzleGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6080c0"/>
+          <stop offset="100%" stop-color="#303860"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <!-- Engine glow -->
+    <div class="engine-glow"></div>
+  </div>
+
+  <!-- Flame -->
+  <div class="flame-wrap">
+    <div class="flame flame-l"></div>
+    <div class="flame flame-c"></div>
+    <div class="flame flame-r"></div>
+  </div>
+
+  <!-- Smoke puffs -->
+  <div class="smoke-wrap">
+    <div class="puff" style="width:60px;height:60px;left:70px;top:0px;  --pr:2.0s;--pd:0s;"></div>
+    <div class="puff" style="width:50px;height:50px;left:90px;top:5px;  --pr:2.2s;--pd:.3s;"></div>
+    <div class="puff" style="width:70px;height:70px;left:55px;top:2px;  --pr:1.8s;--pd:.6s;"></div>
+    <div class="puff" style="width:45px;height:45px;left:105px;top:8px; --pr:2.4s;--pd:.1s;"></div>
+    <div class="puff" style="width:55px;height:55px;left:40px;top:4px;  --pr:2.1s;--pd:.9s;"></div>
+  </div>
+
+  <!-- Earth strip -->
+  <div class="earth"></div>
+</div>
+
+<!-- Info -->
+<div class="info">
+  <div class="badge"><span class="badge-dot"></span>System Update in Progress</div>
+  <h1>กำลังอัพเดทระบบ</h1>
+  <p class="sub">เราจะกลับมาในไม่ช้า กรุณารอสักครู่<br>We'll be back shortly. Thank you for your patience.</p>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-bar"></div>
+    </div>
+    <div class="progress-label">
+      <span>Deploying new version…</span>
+      <span id="elapsed">00:00</span>
+    </div>
+  </div>
+</div>
+
+<div class="footer">System Update &mdash; Maintenance Mode</div>
+
+<script>
+  // ── Generate stars ──────────────────────────────────────────
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 160; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + .5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --d:${(Math.random()*4+1.5).toFixed(1)}s;
+      --delay:-${(Math.random()*5).toFixed(1)}s;
+    `;
+    container.appendChild(s);
+  }
+
+  // ── Elapsed timer ───────────────────────────────────────────
+  const start = Date.now();
+  const el = document.getElementById('elapsed');
+  setInterval(() => {
+    const sec = Math.floor((Date.now() - start) / 1000);
+    const m = String(Math.floor(sec / 60)).padStart(2,'0');
+    const s = String(sec % 60).padStart(2, '0');
+    el.textContent = `${m}:${s}`;
+  }, 1000);
+</script>
+</body>
+</html>
